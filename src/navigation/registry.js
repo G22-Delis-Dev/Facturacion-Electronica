@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { theme } from '../core/theme';
+import InvoicesNavigator from '../features/invoices/InvoicesNavigator';
 
 // =====================================================================
 //  PUNTO DE ACOPLE PARA LAS PARTES B Y C
@@ -15,11 +16,12 @@ const placeholder = (text) => function Placeholder() {
   );
 };
 
-// PARTE B: reemplazar `component` por su navegador/pantallas de facturas (Módulos III y IV).
+// PARTE B: Facturas (Módulos III y IV).
 export const invoicesTab = {
   name: 'Facturas',
   icon: 'receipt-outline',
-  component: placeholder('Facturas: lo implementa la Parte B'),
+  component: InvoicesNavigator,
+  hideHeader: true, // el navegador de facturas trae su propia cabecera
 };
 
 // PARTE C: reemplazar `component` (Dashboard V, Contenido y comunidad VII).
