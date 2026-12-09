@@ -8,4 +8,13 @@ export const ENDPOINTS = {
   clients: '/clients',
   products: '/products',
   rncLookup: (rnc) => `/dgii/rnc/${rnc}`,
+
+  // Parte C: rutas de adjuntos y comunidad.
+  invoiceAttachments: (id) => `/facturas/${encodeURIComponent(id)}/adjuntos`,
+  news: '/noticias',
+  newsItem: (id) => `/noticias/${encodeURIComponent(id)}`,
+  videos: '/videos',
+  forum: '/foro/preguntas',
+  thread: (id) => `/foro/preguntas/${encodeURIComponent(id)}`,
+  replies: (id) => `/foro/preguntas/${encodeURIComponent(id)}/respuestas`,
 };
