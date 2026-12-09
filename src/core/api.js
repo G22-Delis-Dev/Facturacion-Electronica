@@ -26,7 +26,9 @@ api.interceptors.request.use((config) => {
       new ApiError(`Demasiadas solicitudes. Espera ${Math.ceil(wait / 1000)} s e intenta de nuevo.`, 429)
     );
   }
-  config.headers.Authorization = token || MATRICULA;
+  if (!config.headers.has('Authorization')) {
+    config.headers.Authorization = token || MATRICULA;
+  }
   return config;
 });
 
@@ -40,7 +42,7 @@ api.interceptors.response.use(
     const { status, data, headers } = error.response;
 
     // 401 con sesión activa = token vencido: cerrar sesión y volver al login.
-    if (status === 401 && token) onUnauthorized();
+    if (status === 401 && token && error.config?.headers?.get('Authorization') === token) onUnauthorized();
 
     // 429: mostrar el mensaje y esperar antes de volver a llamar.
     if (status === 429) {
