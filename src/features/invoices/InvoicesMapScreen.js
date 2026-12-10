@@ -20,8 +20,8 @@ function buildHtml(points) {
 </head><body><div id="map"></div><script>
 var pts = ${JSON.stringify(points)};
 var map = L.map('map').setView([18.4861, -69.9312], 11);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', {
-  maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO'
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; OpenStreetMap'
 }).addTo(map);
 var group = [];
 pts.forEach(function (p) {

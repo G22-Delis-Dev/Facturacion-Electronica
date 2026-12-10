@@ -41,7 +41,12 @@ export function VideoPlayerScreen({ route }) {
         // YouTube se reproduce dentro de la app con su reproductor embebido.
         <WebView
           style={s.video}
-          source={{ uri: `https://www.youtube.com/embed/${item.youtube}?playsinline=1` }}
+          // Se carga dentro de un HTML con origen propio: YouTube exige un Referer válido (error 153 sin él).
+          source={{
+            baseUrl: 'https://factura.ia3x.com/',
+            html: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%}</style></head><body><iframe src="https://www.youtube.com/embed/${item.youtube}?playsinline=1&origin=https://factura.ia3x.com" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></body></html>`,
+          }}
+          mediaPlaybackRequiresUserAction={false}
           allowsInlineMediaPlayback
           allowsFullscreenVideo
           javaScriptEnabled

@@ -7,7 +7,8 @@ import { validate } from '../validators';
 import { theme } from '../theme';
 
 // fields: [{ key, label, rules, keyboardType, multiline, secureTextEntry, autoCapitalize }]
-export default function CrudForm({ fields, initial = {}, submitLabel = 'Guardar', onSubmit, onFieldBlur, hint }) {
+// fieldAction (opcional): { key, title, loading, onPress(values, setValues) } pone un botón debajo de ese campo.
+export default function CrudForm({ fields, initial = {}, submitLabel = 'Guardar', onSubmit, onFieldBlur, hint, fieldAction }) {
   const [values, setValues] = useState(() =>
     Object.fromEntries(fields.map((f) => [f.key, initial[f.key] != null ? String(initial[f.key]) : '']))
   );
@@ -33,8 +34,8 @@ export default function CrudForm({ fields, initial = {}, submitLabel = 'Guardar'
   return (
     <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
       {fields.map((f) => (
+        <React.Fragment key={f.key}>
         <FormField
-          key={f.key}
           label={f.label}
           value={values[f.key]}
           error={errors[f.key]}
@@ -45,6 +46,16 @@ export default function CrudForm({ fields, initial = {}, submitLabel = 'Guardar'
           onChangeText={(t) => setValues((v) => ({ ...v, [f.key]: t }))}
           onBlur={() => onFieldBlur && onFieldBlur(f.key, values, setValues)}
         />
+        {fieldAction && fieldAction.key === f.key ? (
+          <Button
+            title={fieldAction.title}
+            variant="outline"
+            loading={fieldAction.loading}
+            onPress={() => fieldAction.onPress(values, setValues)}
+            style={s.action}
+          />
+        ) : null}
+        </React.Fragment>
       ))}
       {hint ? <Text style={s.hint}>{hint}</Text> : null}
       <ErrorMessage message={apiError} />
@@ -55,4 +66,5 @@ export default function CrudForm({ fields, initial = {}, submitLabel = 'Guardar'
 const s = StyleSheet.create({
   container: { padding: theme.spacing.md },
   hint: { color: theme.colors.accent, marginBottom: theme.spacing.sm },
+  action: { marginTop: -theme.spacing.xs, marginBottom: theme.spacing.md },
 });
