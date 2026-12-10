@@ -4,10 +4,10 @@ Proyecto final de Desarrollo de Aplicaciones Móviles (ITLA). App en **React Nat
 
 ## Descargar la app
 
-| APK para Android | Repositorio |
-|---|---|
-| [Descargar FacturacionAppTeamAltii.apk](https://itlaedudo-my.sharepoint.com/:u:/g/personal/20251099_itla_edu_do/IQA0EP-ZySdfTrShBwHUqXSPAVpPW0ZPDU6kdeb8BrKjm2w?e=VnbGAw) | [G22-Delis-Dev/Facturacion-Electronica](https://github.com/G22-Delis-Dev/Facturacion-Electronica) |
-| ![QR del APK](docs/qr-apk.png) | ![QR del repositorio](docs/qr-repo.png) |
+| APK para Android | Video de presentación | Repositorio |
+|---|---|---|
+| [Descargar FacturacionAppTeamAltii.apk](https://itlaedudo-my.sharepoint.com/:u:/g/personal/20251099_itla_edu_do/IQBmEsf-Sun0TYkQ1iiorb24Aaq6kJrwFQWIhQ6RTU8Y_iA?e=gWHs2r) | [Ver el video](https://itlaedudo-my.sharepoint.com/:v:/g/personal/20251099_itla_edu_do/IQA_Vjxq8uG4SYm1agCEq7uKAfwdgGHsnFa-SSxY8fKd2kA?e=iBAMhz) | [G22-Delis-Dev/Facturacion-Electronica](https://github.com/G22-Delis-Dev/Facturacion-Electronica) |
+| ![QR del APK](docs/qr-apk.png) | ![QR del video](docs/qr-video.png) | ![QR del repositorio](docs/qr-repo.png) |
 
 Para instalarlo, Android pedirá permitir "instalar apps desconocidas". La app usa la matrícula del capitán (20251099).
 
