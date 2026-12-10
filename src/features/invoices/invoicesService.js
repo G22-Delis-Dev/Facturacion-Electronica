@@ -1,4 +1,8 @@
+import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import { api } from '../../core/api';
+import { API_BASE_URL } from '../../core/config';
+import { loadSession } from '../../core/authStorage';
 import { INVOICE_ENDPOINTS as EP } from './invoiceEndpoints';
 import { normalizeInvoice, normalizeStatus } from './invoiceModel';
 
@@ -21,6 +25,24 @@ export const invoicesService = {
   async emit(body) {
     const { data } = await api.post(EP.list, body);
     return normalizeInvoice(data?.factura);
+  },
+
+  // Totales calculados por el API (ITBIS por tasa, avisos de validación) antes de emitir.
+  async calculate(body) {
+    const { data } = await api.post(EP.calc, body);
+    return data?.calculo ?? null;
+  },
+
+  // Descarga el PDF (GET /facturas/{id}/pdf con el token) y lo abre con el visor del teléfono.
+  async openPdf(id, ncf) {
+    const { token } = await loadSession();
+    const file = new File(Paths.cache, `factura-${ncf || id}.pdf`);
+    if (file.exists) file.delete();
+    const saved = await File.downloadFileAsync(`${API_BASE_URL}${EP.pdf(id)}`, file, {
+      headers: { Authorization: token },
+    });
+    if (await File.canPreview(saved)) await File.preview(saved);
+    else await Sharing.shareAsync(saved.uri, { mimeType: 'application/pdf', dialogTitle: 'Abrir PDF' });
   },
 
   async getStatus(id) {

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
-import * as WebBrowser from 'expo-web-browser';
+
 import Button from '../../core/components/Button';
 import ErrorMessage from '../../core/components/ErrorMessage';
 import Loading from '../../core/components/Loading';
@@ -35,7 +35,14 @@ export default function InvoiceDetailScreen({ route }) {
   };
 
   const text = (url) => `Factura ${inv.numero ?? ''} por ${money(inv.total)}\n${url}`;
-  const openPdf = () => withShare('pdf', ({ url }) => WebBrowser.openBrowserAsync(url));
+  const openPdf = async () => {
+    try {
+      setBusy('pdf');
+      await invoicesService.openPdf(id, inv.numero);
+    } catch (e) {
+      Alert.alert('No se pudo abrir el PDF', e.message);
+    } finally { setBusy(null); }
+  };
   const share = () => withShare('share', ({ url }) => Share.share({ message: text(url) }));
   const whatsapp = () => withShare('wa', async ({ url, whatsappUrl }) => {
     const msg = encodeURIComponent(text(url));

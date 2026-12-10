@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Button from '../../core/components/Button';
 import ErrorMessage from '../../core/components/ErrorMessage';
@@ -26,7 +26,32 @@ export default function NewInvoiceScreen({ navigation }) {
   const lock = useRef(false);
   const uid = useRef(`app-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`); // evita duplicados si se reenvía
   const loc = useDeviceLocation();
-  const totals = calcTotals(lines);
+  const [calc, setCalc] = useState(null);      // respuesta de POST /facturas/calcular
+  const [calculating, setCalculating] = useState(false);
+  const local = calcTotals(lines);
+  const totals = calc ? { subtotal: calc.subtotal, itbis: calc.total_itbis, total: calc.total } : local;
+
+  // Totales oficiales del API antes de emitir. Espera 600 ms tras el último cambio para no llamar por cada toque.
+  useEffect(() => {
+    if (!lines.length) { setCalc(null); return undefined; }
+    let alive = true;
+    const t = setTimeout(async () => {
+      try {
+        setCalculating(true);
+        const r = await invoicesService.calculate({
+          tipo_ecf: tipo,
+          ...(client ? { cliente_id: getId(client) } : {}),
+          items: lines.map((l) => ({ producto_id: l.id, cantidad: l.cantidad })),
+        });
+        if (alive) setCalc(r);
+      } catch (e) {
+        if (alive) setCalc(null); // se muestran los totales calculados en el teléfono
+      } finally {
+        if (alive) setCalculating(false);
+      }
+    }, 600);
+    return () => { alive = false; clearTimeout(t); };
+  }, [lines, tipo, client]);
 
   const addProduct = (p) => {
     const id = getId(p);
@@ -120,6 +145,10 @@ export default function NewInvoiceScreen({ navigation }) {
         <TotalRow label="Subtotal" value={money(totals.subtotal)} />
         <TotalRow label="ITBIS" value={money(totals.itbis)} />
         <TotalRow label="Total" value={money(totals.total)} bold />
+        <Text style={s.muted}>
+          {calculating ? 'Calculando con el API...' : calc ? 'Totales calculados por el API (/facturas/calcular).' : lines.length ? 'Totales estimados en el teléfono.' : ''}
+        </Text>
+        {(calc?.avisos ?? []).map((a, i) => <Text key={i} style={s.warn}>• {a}</Text>)}
       </View>
 
       <Text style={s.section}>Ubicación</Text>
@@ -172,4 +201,5 @@ const s = StyleSheet.create({
   remove: { color: theme.colors.danger, marginLeft: theme.spacing.sm, fontSize: 13 },
   totals: { backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius, padding: theme.spacing.md, marginTop: theme.spacing.sm },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3 },
+  warn: { color: theme.colors.danger, marginTop: 4 },
 });
