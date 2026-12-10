@@ -28,7 +28,8 @@ export default function LoginScreen({ navigation }) {
     try {
       setLoading(true); setApiError(null);
       const { token, user, mustChange } = await login(form.email.trim(), form.password);
-      if (mustChange) await markMustChange(true); // entró con clave temporal: debe cambiarla
+      // El API indica si entró con clave temporal (debe_cambiar_clave): solo entonces se obliga a cambiarla.
+      await markMustChange(mustChange);
       await signIn(token, user);
     } catch (e) {
       setApiError(e.message);
