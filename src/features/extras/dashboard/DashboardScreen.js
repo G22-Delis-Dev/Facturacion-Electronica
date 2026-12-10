@@ -4,43 +4,30 @@ import Button from '../../../core/components/Button';
 import ErrorMessage from '../../../core/components/ErrorMessage';
 import Loading from '../../../core/components/Loading';
 import { theme } from '../../../core/theme';
+import { api } from '../../../core/api';
+import { ENDPOINTS } from '../../../core/endpoints';
 import { money } from '../../invoices/invoiceModel';
-import { invoicesService } from '../../invoices/invoicesService';
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const MAX_PAGES = 5;   // tope de llamadas al calcular el resumen
-const PAGE = 100;
-const REJECTED = /RECHAZ|ERROR|ANUL|DENEG/i;
 
-async function fetchAll() {
-  const all = [];
-  for (let p = 1; p <= MAX_PAGES; p += 1) {
-    const { items, hasMore } = await invoicesService.listPage(p, PAGE);
-    all.push(...items);
-    if (!hasMore) break;
-  }
-  return all;
-}
-
-function computeStats(invoices) {
-  const valid = invoices.filter((i) => !REJECTED.test(String(i.estado)));
+// Una sola llamada: GET /estadisticas (el API ya excluye las rechazadas de los totales).
+async function fetchStats() {
+  const { data } = await api.get(ENDPOINTS.stats);
+  const r = data?.resumen ?? {};
+  const porMes = data?.por_mes ?? [];
   const now = new Date();
   const months = [];
   for (let k = 5; k >= 0; k -= 1) {
     const d = new Date(now.getFullYear(), now.getMonth() - k, 1);
-    months.push({ key: `${d.getFullYear()}-${d.getMonth()}`, label: MONTHS[d.getMonth()], total: 0 });
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const m = porMes.find((x) => x.periodo === key);
+    months.push({ key, label: MONTHS[d.getMonth()], total: Number(m?.total ?? 0) });
   }
-  valid.forEach((i) => {
-    const d = new Date(i.fecha);
-    if (Number.isNaN(d.getTime())) return;
-    const m = months.find((x) => x.key === `${d.getFullYear()}-${d.getMonth()}`);
-    if (m) m.total += i.total;
-  });
   return {
-    total: valid.reduce((a, i) => a + i.total, 0),
-    itbis: valid.reduce((a, i) => a + i.itbis, 0),
-    count: invoices.length,
-    rejected: invoices.length - valid.length,
+    total: Number(r.total ?? 0),
+    itbis: Number(r.itbis ?? 0),
+    count: Number(r.facturas ?? 0),
+    rejected: Number(data?.por_estado?.rechazado ?? 0),
     months,
   };
 }
@@ -55,7 +42,7 @@ export default function DashboardScreen({ navigation }) {
     try {
       if (spinner) setLoading(true);
       setError(null);
-      setStats(computeStats(await fetchAll()));
+      setStats(await fetchStats());
     } catch (e) { setError(e.message); }
     finally { setLoading(false); setRefreshing(false); }
   }, []);
