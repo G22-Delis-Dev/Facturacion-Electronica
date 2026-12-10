@@ -1,12 +1,16 @@
 {
-  "cli": { "version": ">= 5.0.0" },
+  "cli": {
+    "version": ">= 5.0.0"
+  },
   "build": {
     "preview": {
       "distribution": "internal",
-      "android": { "buildType": "apk" },
+      "android": {
+        "buildType": "apk"
+      },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://CAMBIAR-POR-LA-URL-DEL-API",
-        "EXPO_PUBLIC_MATRICULA": "MATRICULA-DEL-CAPITAN"
+        "EXPO_PUBLIC_API_URL": "https://factura.ia3x.com/apix",
+        "EXPO_PUBLIC_MATRICULA": "20251074"
       }
     }
   }

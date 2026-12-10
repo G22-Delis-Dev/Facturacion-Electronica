@@ -1,121 +1,66 @@
-# App de Facturación (APK Android) — Parte A
+# App de Facturación Electrónica (APK Android)
 
-React Native + Expo. Esta parte contiene la **base del proyecto**, el **Módulo I (Cuenta y sesión)** y el **Módulo II (Clientes y productos)**.
-Las Partes B (facturas) y C (dashboard, cámara, contenido, icono y APK) se acoplan a esta base.
+Proyecto final de Desarrollo de Aplicaciones Móviles (ITLA). App en **React Native + Expo** que emite e-CF reales en el ambiente de pruebas de la DGII (TesteCF) usando el API del curso: `https://factura.ia3x.com/apix` ([documentación](https://factura.ia3x.com/apix/docs/)).
 
-## Qué incluye
+## Quién hizo qué
 
-| Módulo | Contenido |
-|---|---|
-| Base | Navegación, tema, cliente HTTP con header `Authorization`, token en almacenamiento seguro, manejo de 401 y 429, componentes comunes |
-| I. Cuenta y sesión | Registro, login, recuperar clave (muestra clave temporal y obliga a cambiarla), cambiar clave, cerrar sesión, sesión persistente, 401 → login |
-| II. Clientes y productos | Listar con búsqueda, crear, editar, eliminar; consulta de RNC en la DGII al crear cliente |
+| Parte | Módulos | Carpeta |
+|---|---|---|
+| A | Base del proyecto, I (cuenta y sesión), II (clientes y productos) | `src/core/`, `src/features/auth`, `clients`, `products`, `src/navigation/` |
+| B | III (emitir factura), IV (mis facturas) | `src/features/invoices/` |
+| C | V (dashboard), VI (cámara y adjuntos), VII (noticias, videos y foro), VIII (icono y APK) | `src/features/extras/`, `tools/make-icon.js`, `eas.json` |
+
+`src/navigation/registry.js` es el punto donde se conectan las partes B y C con la base.
+
+## Módulos y llamadas al API
+
+| Nº | Módulo | Qué hace | Endpoints |
+|---|---|---|---|
+| I | Cuenta y sesión | Registro, login, recuperar clave (muestra la temporal y obliga a cambiarla), cambiar clave, cerrar sesión. Sesión guardada con `expo-secure-store`; 401 → login | `POST /usuarios`, `/auth/login`, `/auth/reset`, `/auth/cambiar-clave`, `/auth/logout`, `GET /auth/me` |
+| II | Clientes y productos | Lista con búsqueda, crear, editar, eliminar. Consulta del RNC en la DGII al crear un cliente | `/clientes`, `/productos`, `GET /rnc/{rnc}` |
+| III | Emitir factura | Tipo 31 o 32, cliente, productos y cantidades, totales del API antes de emitir, GPS real, respuesta de la DGII y consulta del estado hasta que sea final | `POST /facturas/calcular`, `POST /facturas`, `GET /facturas/{id}/estado` |
+| IV | Mis facturas | Lista paginada, detalle con ítems y estado, abrir PDF, compartir / WhatsApp, mapa con un marcador por factura | `GET /facturas`, `/facturas/{id}`, `/facturas/{id}/pdf`, `POST /facturas/{id}/compartir` |
+| V | Dashboard | Total, ITBIS, cantidad y gráfico de los últimos 6 meses | `GET /estadisticas` |
+| VI | Cámara | Foto de perfil (cámara o galería) y foto adjunta a una factura | `POST /auth/me/foto`, `POST /facturas/{id}/adjuntos` |
+| VII | Contenido y comunidad | Noticias (lista y detalle), videos (miniatura y reproducción), foro (ver, preguntar, responder) | `/noticias`, `/videos`, `/foro/preguntas` |
+| VIII | Calidad | Tema común, indicadores de carga, errores del API (`error`), validación de formularios, icono con el equipo | — |
+
+Todas las rutas viven en `src/core/endpoints.js` y `src/features/invoices/invoiceEndpoints.js`.
 
 ## Puesta en marcha
 
-1. Crear el proyecto base y copiar estos archivos encima:
-   ```bash
-   npx create-expo-app@latest facturacion-app --template blank
-   cd facturacion-app
-   # copiar aquí: App.js, src/, .env.example, .gitignore (reemplazar los existentes)
-   ```
-2. Instalar dependencias (`expo install` elige las versiones compatibles con tu SDK):
-   ```bash
-   npx expo install @react-navigation/native @react-navigation/native-stack @react-navigation/bottom-tabs \
-     react-native-screens react-native-safe-area-context expo-secure-store expo-status-bar @expo/vector-icons
-   npm install axios
-   ```
-3. Configurar el entorno:
-   ```bash
-   cp .env.example .env
-   # editar .env: EXPO_PUBLIC_API_URL y EXPO_PUBLIC_MATRICULA (la del CAPITÁN)
-   ```
-4. Ajustar `src/core/endpoints.js` con las rutas reales del API (ver sección "Pendiente por confirmar").
-5. Ejecutar: `npx expo start` y abrir en un teléfono Android (Expo Go) o emulador.
-
-## Estructura
-
-```
-App.js
-src/
-  core/                     <- contrato compartido (B y C lo usan, NO lo modifican sin avisar)
-    config.js               URL del API y matrícula (desde .env)
-    endpoints.js            ÚNICO lugar con las rutas del API
-    api.js                  axios + header Authorization + 401/429 + ApiError
-    authStorage.js          token en expo-secure-store
-    AuthContext.js          useAuth(): { token, user, signIn, signOut, mustChange, ... }
-    crudService.js          servicio CRUD genérico
-    theme.js, validators.js
-    components/             Loading, ErrorMessage, Button, FormField, CrudList, CrudForm, EntityPicker
-  features/
-    auth/                   Módulo I
-    clients/                Módulo II (clientes) + ClientPicker
-    products/               Módulo II (productos) + ProductPicker
-  navigation/
-    AppNavigator.js         auth stack / cambio forzado de clave / tabs
-    CatalogNavigator.js     clientes y productos
-    registry.js             PUNTO DE ACOPLE para B y C
-```
-
-## Contrato para las Partes B y C
-
-```js
-import { api, ApiError, unwrapList, getId } from './src/core/api';   // axios ya configurado
-import { useAuth } from './src/core/AuthContext';                     // token, user, signOut
-import { theme } from './src/core/theme';
-import Loading from './src/core/components/Loading';
-import ErrorMessage from './src/core/components/ErrorMessage';
-import FormField from './src/core/components/FormField';
-import Button from './src/core/components/Button';
-import ClientPicker from './src/features/clients/ClientPicker';       // <ClientPicker visible onClose onSelect={(cliente)=>...} />
-import ProductPicker from './src/features/products/ProductPicker';    // <ProductPicker visible onClose onSelect={(producto)=>...} />
-```
-
-- **No** pongan el header `Authorization` a mano: `api` ya lo hace (matrícula antes del login, token después).
-- Ante un 401 la app cierra sesión sola; ante un 429 `api` bloquea llamadas y lanza un `ApiError` con el mensaje.
-- **Parte B:** reemplaza `invoicesTab.component` en `src/navigation/registry.js` por su navegador de facturas.
-- **Parte C:** reemplaza `extraTabs[].component` y `ProfileHeaderExtra` (foto de perfil) en el mismo archivo.
-
-## Pendiente por confirmar con la documentación del API
-
-El código no inventa datos del API; estos puntos tienen un `TODO` y se ajustan en un solo lugar:
-
-1. **Rutas** (`src/core/endpoints.js`): login, registro, recuperar, cambiar clave, clientes, productos, consulta de RNC.
-2. **Campos del login/registro** (`src/features/auth/authService.js`): se asume `email` y `password`; el token se busca en `token` / `accessToken`; la clave temporal en `claveTemporal` / `temporaryPassword` / `password`.
-3. **Campos de cliente y producto** (`CLIENT_FIELDS`, `PRODUCT_FIELDS`): se asumen `nombre`, `rnc`, `email`, `telefono`, `direccion`, `precio`, `descripcion`.
-4. **Parámetro de búsqueda** (`src/core/crudService.js`): se asume `search`.
-5. **Respuesta del RNC** (`clientsService.lookupRnc`): se busca `nombre` / `razonSocial`.
-
-## Cómo probar los módulos
-
-**Módulo I**
-- Registrar una cuenta → iniciar sesión → cerrar la app y reabrirla (la sesión debe persistir).
-- "Olvidé mi clave" → debe mostrar la clave temporal → al entrar con ella obliga a cambiarla.
-- Perfil → Cambiar clave. Perfil → Cerrar sesión.
-- Forzar un token vencido: la app debe avisar y volver al login.
-
-**Módulo II**
-- Catálogo → Clientes: buscar, crear (escribir un RNC válido y salir del campo: consulta la DGII), editar, eliminar.
-- Catálogo → Productos: igual. Validaciones: campos obligatorios, RNC de 9 u 11 dígitos, precio mayor que 0.
-
-**Revisar en la bitácora** del portal ("Llamadas al API") que no haya llamadas repetidas innecesarias.
-
-## Reglas del API (resumen)
-
-- Usar la matrícula del **capitán** (no la demo 99999999).
-- Nunca escribir el token en el código (se guarda con `expo-secure-store`).
-- Límites: 120 llamadas/min, 10 emisiones/min (200/día), 20 logins/min.
-- Las facturas son reales en TesteCF: nada de pruebas en bucle.
-
-## Git: cómo subir esta parte
+Requisitos: Node 20+, Android SDK y JDK 17 o superior (para compilar el APK local).
 
 ```bash
-git checkout -b parte-a
-git add .
-git commit -m "Parte A: base del proyecto + Módulo I (cuenta y sesión)"
-git push -u origin parte-a
-# luego: Módulo II
-git add . && git commit -m "Parte A: Módulo II (clientes y productos)" && git push
+npm install
+cp .env.example .env      # EXPO_PUBLIC_API_URL=https://factura.ia3x.com/apix y la matrícula del CAPITÁN
+npx expo start            # desarrollo
 ```
-Orden: primero **base + Módulo I** (avisar al equipo), después **Módulo II**, y recién ahí merge a `main`.
-Nunca subir `.env` (ya está en `.gitignore`).
+
+- `.env` no se sube al repositorio. Para EAS, `eas.json` ya trae la URL y la matrícula del capitán (no son secretos; el token nunca va en el código).
+- El mapa usa Leaflet + OpenStreetMap dentro de un WebView, así que **no necesita API key de Google Maps**.
+
+## Generar el APK
+
+**Local (Windows):** compilar desde una ruta corta (por ejemplo `C:\fe`), porque Ninja falla con rutas de más de 260 caracteres.
+
+```bash
+npx expo prebuild -p android --clean
+cd android && gradlew.bat assembleRelease
+# APK: android/app/build/outputs/apk/release/app-release.apk
+```
+
+**En la nube:** `npm i -g eas-cli && eas login && eas build -p android --profile preview`.
+
+La minificación R8 está desactivada en `app.json` (`expo-build-properties`), porque cerraba el APK al abrir.
+
+## Icono con las caras del equipo
+
+Poner las fotos en `assets/team/` y ejecutar `node tools/make-icon.js`. Sin fotos: `node tools/make-icon.js --names "Nombre Uno,Nombre Dos,Nombre Tres"`. Genera `assets/icon.png` y `assets/adaptive-icon.png`.
+
+## Reglas del API
+
+- Usar la matrícula del **capitán** (la demo `99999999` no cuenta para la nota).
+- Antes del login se envía `Authorization: MATRÍCULA`; después, el token en el mismo header (sin `Bearer`).
+- Límites: 120 llamadas/min, 10 emisiones/min (200/día), 20 logins/min. Ante un 429 la app muestra el mensaje y espera.
+- Las facturas son reales en TesteCF: emitir sin reintentos automáticos y nada de pruebas en bucle.

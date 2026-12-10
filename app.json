@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Facturacion App",
+    "slug": "facturacion-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.equipo.facturacion",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#14213D"
+      },
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "La app usa tu ubicación para registrarla en cada factura."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "La app necesita tus fotos para tu perfil y para adjuntar a facturas.",
+          "cameraPermission": "La app necesita la cámara para tomar fotos de perfil y adjuntos."
+        }
+      ],
+      "expo-secure-store",
+      "expo-video",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-font",
+      "expo-sharing",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false
+          }
+        }
+      ]
+    ]
+  }
+}
