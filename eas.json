@@ -10,7 +10,7 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://factura.ia3x.com/apix",
-        "EXPO_PUBLIC_MATRICULA": "20251074"
+        "EXPO_PUBLIC_MATRICULA": "20251099"
       }
     }
   }
