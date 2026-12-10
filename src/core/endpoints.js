@@ -1,13 +1,17 @@
-// TODO (equipo): ajustar TODAS las rutas según la documentación del API del mandato.
+// Rutas del API del curso (https://factura.ia3x.com/apix/docs/).
 // Es el único archivo donde viven las rutas, así cambiarlas es cuestión de un minuto.
 export const ENDPOINTS = {
   login: '/auth/login',
-  register: '/auth/register',
-  recover: '/auth/recover',
-  changePassword: '/auth/change-password',
-  clients: '/clients',
-  products: '/products',
-  rncLookup: (rnc) => `/dgii/rnc/${rnc}`,
+  register: '/usuarios',
+  recover: '/auth/reset',
+  changePassword: '/auth/cambiar-clave',
+  logout: '/auth/logout',
+  me: '/auth/me',
+  profilePhoto: '/auth/me/foto',
+  clients: '/clientes',
+  products: '/productos',
+  rncLookup: (rnc) => `/rnc/${rnc}`,
+  stats: '/estadisticas',
 
   // Parte C: rutas de adjuntos y comunidad.
   invoiceAttachments: (id) => `/facturas/${encodeURIComponent(id)}/adjuntos`,

@@ -8,7 +8,7 @@ import { clientsService } from './clientsService';
 export const CLIENT_FIELDS = [
   { key: 'rnc', label: 'RNC o cédula', keyboardType: 'number-pad', rules: [required, rnc] },
   { key: 'nombre', label: 'Nombre o razón social', autoCapitalize: 'words', rules: [required] },
-  { key: 'email', label: 'Correo (opcional)', keyboardType: 'email-address', rules: [(v) => (v ? email(v) : null)] },
+  { key: 'correo', label: 'Correo (opcional)', keyboardType: 'email-address', rules: [(v) => (v ? email(v) : null)] },
   { key: 'telefono', label: 'Teléfono (opcional)', keyboardType: 'phone-pad', rules: [] },
   { key: 'direccion', label: 'Dirección (opcional)', multiline: true, autoCapitalize: 'sentences', rules: [] },
 ];

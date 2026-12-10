@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
-import { setToken, setUnauthorizedHandler } from './api';
+import { api, setToken, setUnauthorizedHandler } from './api';
+import { ENDPOINTS } from './endpoints';
 import { clearSession, getMustChange, loadSession, saveSession, setMustChange } from './authStorage';
 
 const AuthContext = createContext(null);
@@ -30,6 +31,8 @@ export function AuthProvider({ children }) {
         setToken(s.token);
         setTokenState(s.token);
         setUser(s.user);
+        // Comprueba que la sesión guardada siga vigente; si el token venció (401) se vuelve al login.
+        api.get(ENDPOINTS.me).then(({ data }) => data?.usuario && setUser(data.usuario)).catch(() => {});
       }
       setMustChangeState(await getMustChange());
       setLoading(false);

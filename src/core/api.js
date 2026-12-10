@@ -46,19 +46,19 @@ api.interceptors.response.use(
 
     // 429: mostrar el mensaje y esperar antes de volver a llamar.
     if (status === 429) {
-      const secs = Number(headers?.['retry-after']) || 10;
+      const secs = Number(data?.reintentar_en) || Number(headers?.['retry-after']) || 10;
       rateLimitUntil = Date.now() + secs * 1000;
-      return Promise.reject(new ApiError(`Demasiadas solicitudes. Espera ${secs} s.`, 429, data));
+      return Promise.reject(new ApiError(data?.error || `Demasiadas solicitudes. Espera ${secs} s.`, 429, data));
     }
 
     const message =
-      data?.message || data?.mensaje || data?.error ||
+      data?.error || data?.message || data?.mensaje ||
       (typeof data === 'string' && data.length < 200 ? data : null) ||
       `Error ${status} del servidor`;
     return Promise.reject(new ApiError(message, status, data));
   }
 );
 
-// Las listas pueden venir como [] o envueltas en { data | items | results }.
-export const unwrapList = (d) => (Array.isArray(d) ? d : d?.data ?? d?.items ?? d?.results ?? []);
+// Las listas pueden venir como [] o envueltas en { clientes | productos | data | items | results }.
+export const unwrapList = (d) => (Array.isArray(d) ? d : d?.clientes ?? d?.productos ?? d?.data ?? d?.items ?? d?.results ?? []);
 export const getId = (item) => item?.id ?? item?._id;

@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Button from '../../core/components/Button';
 import { useAuth } from '../../core/AuthContext';
+import { logout } from './authService';
 import { ProfileHeaderExtra } from '../../navigation/registry';
 import { theme } from '../../core/theme';
 
@@ -11,11 +12,11 @@ export default function ProfileScreen({ navigation }) {
     <View style={s.container}>
       {/* Parte C: la foto de perfil se inserta aquí (ver navigation/registry.js) */}
       <ProfileHeaderExtra />
-      <Text style={s.name}>{user?.nombre ?? user?.name ?? 'Mi cuenta'}</Text>
-      <Text style={s.email}>{user?.email ?? ''}</Text>
+      <Text style={s.name}>{[user?.nombre, user?.apellido].filter(Boolean).join(' ') || 'Mi cuenta'}</Text>
+      <Text style={s.email}>{user?.correo ?? user?.email ?? ''}</Text>
       <View style={{ marginTop: theme.spacing.lg }}>
         <Button title="Cambiar clave" variant="outline" onPress={() => navigation.navigate('ChangePassword')} />
-        <Button title="Cerrar sesión" variant="danger" onPress={signOut} />
+        <Button title="Cerrar sesión" variant="danger" onPress={async () => { await logout(); await signOut(); }} />
       </View>
     </View>
   );

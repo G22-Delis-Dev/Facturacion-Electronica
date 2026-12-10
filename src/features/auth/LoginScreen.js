@@ -15,7 +15,7 @@ const FIELDS = [
 ];
 
 export default function LoginScreen({ navigation }) {
-  const { signIn } = useAuth();
+  const { signIn, markMustChange } = useAuth();
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -27,7 +27,8 @@ export default function LoginScreen({ navigation }) {
     if (Object.keys(errs).length) return;
     try {
       setLoading(true); setApiError(null);
-      const { token, user } = await login(form.email.trim(), form.password);
+      const { token, user, mustChange } = await login(form.email.trim(), form.password);
+      if (mustChange) await markMustChange(true); // entró con clave temporal: debe cambiarla
       await signIn(token, user);
     } catch (e) {
       setApiError(e.message);
